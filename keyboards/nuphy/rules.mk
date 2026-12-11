@@ -15,7 +15,7 @@ SRC += common/wireless/rf_driver.c  \
 	   common/core/keys.c
 
 
-LTO_ENABLE = no
+LTO_ENABLE = yes
 
 ifeq ($(KEYMAP),orgb)
     # OpenRGB rewrites usb_descriptor.h while reading its rules.mk. Keep the
