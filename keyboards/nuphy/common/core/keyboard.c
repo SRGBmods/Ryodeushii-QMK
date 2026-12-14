@@ -292,9 +292,8 @@ void kb_config_reset(void) {
 void load_eeprom_data(void) {
     load_config_from_eeprom();
 
-    if (keyboard_config.been_initiated != NUPHY_CONFIG_INIT_MAGIC) {
+    if (!migrate_keyboard_config()) {
         kb_config_reset();
-        return;
     }
 }
 
@@ -314,6 +313,7 @@ void housekeeping_task_nuphy(void) {
     // external from each keyboard
     side_led_show();
 
+    led_pwr_task();
     sleep_handle();
 }
 
@@ -558,9 +558,6 @@ void wireless_mode_show(void) {
 }
 
 bool rgb_matrix_indicators_nuphy(void) {
-#ifdef WS2812_SIDE_REFRESH
-    static uint32_t side_refresh_time = 0;
-#endif
     uint8_t                  caps_key_led_idx = get_led_index(3, 0);
     bool                     showCapsLock     = false;
     nuphy_wireless_status_t status;
@@ -655,10 +652,10 @@ bool rgb_matrix_indicators_nuphy(void) {
 #endif
 
 #ifdef WS2812_SIDE_REFRESH
-    if (timer_elapsed32(side_refresh_time) > 50) {
-        side_refresh_time = timer_read32();
-        side_rgb_refresh();
-    }
+    // Send the side chain with every key frame (led_flush_limit). Refreshing
+    // only every other frame (~19 fps) made side and ambient animations choppy;
+    // the driver skips frames that did not change, so static modes cost nothing.
+    side_rgb_refresh();
 #endif
 
     return true;
